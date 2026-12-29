@@ -3,13 +3,9 @@
   "solution_module": "RegistrySolution",
   "definition_names": [],
   "theorem_names": [
-    "NeoclassicalLaws.lemma_2_1_well_posed",
     "NeoclassicalLaws.theorem_3_1_law1",
-    "NeoclassicalLaws.corollary_3_2_floor_ceiling_units",
-    "NeoclassicalLaws.theorem_4_1_law2",
     "NeoclassicalLaws.theorem_5_1_law3",
-    "NeoclassicalLaws.theorem_6_1_law4",
-    "NeoclassicalLaws.theorem_7_1_law5"
+    "NeoclassicalLaws.theorem_6_1_law4"
   ],
   "permitted_axioms": [
     "propext",

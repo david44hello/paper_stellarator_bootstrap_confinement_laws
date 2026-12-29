@@ -496,6 +496,28 @@ noncomputable def law3TwoTermInf (S : BoozerSurface) : ℝ :=
       kappa2 (S.xi_t θ ζ) *
         (S.gamma θ ζ + c * S.parDeriv S.B θ ζ / (S.B θ ζ) ^ 2) ^ 2) }
 
+/-- Weighted finite measure `dν_w = κ_2(ξ_t) (b·∇B)² dμ_ψ` on `Σ_ψ` (Theorem 5.1(i)). -/
+noncomputable def law3WeightMeasure (S : BoozerSurface) : MeasureTheory.Measure (ℝ × ℝ) :=
+  (fsaMeasure S).withDensity
+    (fun p : ℝ × ℝ => ENNReal.ofReal (kappa2 (S.xi_t p.1 p.2) * (S.parDeriv S.B p.1 p.2) ^ 2))
+
+/-- Closed `L²(dν_w)` subspace `M_B` of `B`-measurable gauges (closure of bounded measurable `h ∘ B`). -/
+noncomputable def law3ContourSubspace (S : BoozerSurface) :
+    Submodule ℝ (MeasureTheory.Lp ℝ 2 (law3WeightMeasure S)) :=
+  (Submodule.span ℝ { f : MeasureTheory.Lp ℝ 2 (law3WeightMeasure S) |
+    ∃ (h : ℝ → ℝ) (M : ℝ), Measurable h ∧ (∀ b : ℝ, |h b| ≤ M) ∧
+      (f : ℝ × ℝ → ℝ) =ᵐ[law3WeightMeasure S] fun p : ℝ × ℝ => h (S.B p.1 p.2) }).topologicalClosure
+
+/-- Canonical `L²(dν_w)` target `g = γ / (b·∇B)` on `{b·∇B ≠ 0}` (and `0` on `{b·∇B = 0}`). -/
+noncomputable def law3TargetL2 (S : BoozerSurface) :
+    MeasureTheory.Lp ℝ 2 (law3WeightMeasure S) :=
+  @dite _ (∃ x : MeasureTheory.Lp ℝ 2 (law3WeightMeasure S),
+      (x : ℝ × ℝ → ℝ) =ᵐ[law3WeightMeasure S]
+        fun p : ℝ × ℝ =>
+          if S.parDeriv S.B p.1 p.2 = 0 then 0 else S.gamma p.1 p.2 / S.parDeriv S.B p.1 p.2)
+    (Classical.propDecidable _)
+    (fun h => Classical.choose h) (fun _ => 0)
+
 /-! ## 5. Named External Textbook Inputs (`OUTSIDE_THEOREMS.md` items 2–4) -/
 
 /-- Textbook Diophantine magnetic differential equation solvability on `𝕋²`
