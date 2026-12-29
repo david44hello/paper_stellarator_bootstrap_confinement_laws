@@ -1,0 +1,62 @@
+# Reading Guide: Collisional Losses Cap Stellarator Bootstrap Current at Zero Radial Electric Field; Only Quasisymmetry Reaches the Cap
+
+Dave Goel
+
+The exact hypotheses for every compared theorem are given in the Lean theorem signatures in `NeoclassicalLaws/Paper/Statements.lean` and the record fields in `NeoclassicalLaws/Defs.lean`. All prose comments in the library, including file headers and theorem docstrings, are short descriptions only and do not always repeat every hypothesis. What is proved is the Lean statement below each comment.
+
+## Overview and layout
+
+Full Lean proofs of Theorems 3.1, 4.1, 5.1, 6.1, and 7.1 remain open. This library formalizes selected results from Lemma 2.1, Theorems 3.1, 4.1, 5.1, 6.1, 7.1, Corollary 3.2, and Remark 7.2 of *Collisional Losses Cap Stellarator Bootstrap Current at Zero Radial Electric Field; Only Quasisymmetry Reaches the Cap* (version 1) in Lean 4.37.1 (`Mathlib v4.37.1`) under explicit typed hypotheses that include steps of the paper's own proof. Every module in `NeoclassicalLaws/` builds with zero `sorry`, zero warnings, and zero custom Lean axioms (only Lean's standard logical axioms).
+
+### Files in this package
+
+- `NeoclassicalLaws/Defs.lean` — Definitions used in the compared theorem signatures (`BoozerSurface`, `fsaMeasure`, `L2Sigma`, `PhaseSpace`, `V_plus`, `IsWeakSol1`, `IsWeakSol3`, `kappa2`, `law3ContourInf`, `law3TwoTermInf`, `twoHarmonicCellNumS`, `twoHarmonicCellDenS`, `DiophantineMDESolvable`, `IrrationalFlowErgodic`, `TorusSardCoarea`, `PlasmaParams`, `MultiSpeciesZeroEr`, `FiniteErMonoSystem`, `FiniteErMultiSpecies`), written with term-only bodies matching the definitions in `RegistryChallenge.lean`.
+- `NeoclassicalLaws/Witnesses.lean` — Compiled concrete witnesses for `BoozerSurface` (`tokamakSurface`, `nonQSSurface`, `twoHarmonicSurface`), `PlasmaParams` (`twoSpeciesPlasma`), and the three abstract operator records (`multiSpeciesZeroErWitness`, `finiteErMonoWitness`, `finiteErMultiSpeciesWitness`). There are no compiled Lean witnesses for `DiophantineMDESolvable`, `IrrationalFlowErgodic`, or `TorusSardCoarea`. Note two witness limitations: `multiSpeciesZeroErWitness` uses `S_PS = ⊥` and has no nonzero even vector with `V w = 0` (so both transport floors vanish in that witness), and `finiteErMonoWitness` does not satisfy the extra `‖v₃‖²` norm hypothesis of Theorem 7.1(iii) (its ratio is `2/3`, whereas `law5CondLowerBound` exceeds `2/3` on `tokamakSurface` at `ν = 1, E_r = 1`).
+- `NeoclassicalLaws/BoozerCalculus.lean` — Elementary calculus for `κ_2`, the derivative identity used in Nemov integration by parts (`λ b < 1`), numerical prefactor identity, 2D torus calculus, `B_min`, `Z > 0`, `⟨γ⟩_ψ = 0`, and conditional Lemma 2.1(b) (`lemma2_1b_existsUnique_hPS`).
+- `NeoclassicalLaws/WellPosed.lean` — Banach-algebra coercive resolvent theory, weak well-posedness in the Lean graph-closure coordinates `V_+ × PhaseSpace` (`existsUnique_weakSol1`, `existsUnique_weakSol3`, `lemma2_1c_onsager_and_dissipation`), and real-analyticity and exact derivative of `σ̂(ν)` (`law4_sigmaHat_analytic`, `law4_hasDerivAt_sigmaHat`).
+- `NeoclassicalLaws/L2Bridge.lean` — Properties of `fsaMeasure`, `L2Sigma`, and `PhaseSpace` (defined in `Defs.lean`), `P_0`/`P_2` constructors in `V_+` and a `P_2`-specific necessary kernel condition (`parDeriv_B_mul_eq_zero_of_kerT_P2`) for smooth, doubly `2π`-periodic coefficients.
+- `NeoclassicalLaws/NemovAndFc.lean` — Passing-drive vanishing (`⟨F(B) γ⟩_ψ = 0` for continuous `F`), scalar well Cauchy–Schwarz attainment (`λ, I_W > 0`), and passing-orbit Cauchy–Schwarz inequality with exact attainment on compact subintervals `0 ≤ a ≤ b < (S.Bmax)⁻¹` (upper endpoint excluded) for continuous `g`.
+- `NeoclassicalLaws/Law1.lean` — Supporting results for `theorem_3_1_law1` and `corollary_3_2_floor_ceiling_units` (assembled in `Paper/Statements.lean`): graph-floor confinement law and helicity rigidity (given `IrrationalFlowErgodic`, `IsHPS hPS`, `ν > 0`, and weak solutions, plus `¬ IsConstB` and `Irrational ι` where needed), scalar AM–GM, conditional graph-floor transport bound and bootstrap ceiling, and three `(m, q, v)` ratio scaling identities.
+- `NeoclassicalLaws/Law2.lean` — Supporting results for `theorem_4_1_law2` (assembled in `Paper/Statements.lean`): abstract multi-species multiplicative Loewner inequality, `σ_nc < σ_Sp ↔ ¬ IsConstB`, Schur-ratio Loewner inequality for non-constant `B`, and `L_rad^{(1/ν)} = 0` under radial-drive range membership for `MultiSpeciesZeroEr`.
+- `NeoclassicalLaws/Law3.lean` — Supporting results for `theorem_5_1_law3`(i),(iii): continuous-gauge well identity, `C¹` 1D weighted Hardy inequality with `κ_2`, contour vs. two-term infima and explicit quadratic evaluation (`0 < A`), conditional vanishing-infimum QS rigidity (via `TorusSardCoarea` + Borel–Cantelli + 2D inverse-function-theorem level graphs), conditional positive equality example on `B = 1 - (1/4)(cos θ + cos ζ)`, and two-sided `r_⊥ / M_2` bounds (for non-QS surfaces with `IsHPS hPS`, `ν > 0`, weak solutions, and `IrrationalFlowErgodic`, plus `DiophantineMDESolvable` for the upper bound).
+- `NeoclassicalLaws/Law3Sharpness.lean` — Supporting results for `theorem_5_1_law3`(ii): constant-1 asymptotics of the explicit cell Rayleigh quotient, `law3ContourInf`, and `law3TwoTermInf` on the two-harmonic family (fixed real `ι`, `G = 1, I = 0`, positive integer frequencies `N_k ≥ 1`, `0 < δ_k < ε_k < 1/4`; `ε_k → 0, δ_k/ε_k → 0, N_k → ∞`).
+- `NeoclassicalLaws/Law4.lean` — Supporting results for `theorem_6_1_law4` (assembled in `Paper/Statements.lean`): under `IrrationalFlowErgodic`, scaled high-`ν` leading coefficient and strict monotonicity for non-constant `B`, plus `ν → ∞` and `ν → 0⁺` limits, conditional `f_c` lower bound and trapped-fraction sum rule, and two-sided rational enclosures.
+- `NeoclassicalLaws/Law5.lean` — Supporting results for `theorem_7_1_law5` (assembled in `Paper/Statements.lean`): abstract finite-`E_r` Onsager–Casimir reciprocity, operator-conditional stellarator symmetry and specialization, two-channel Bessel law, conditional conductivity floor, multi-species finite-`E_r` Loewner corollary, and Remark 7.2 algebraic rewrite.
+- `NeoclassicalLaws/Paper/Statements.lean` — Consolidated public statements of the seven compared declarations (`lemma_2_1_well_posed`, `theorem_3_1_law1`, `corollary_3_2_floor_ceiling_units`, `theorem_4_1_law2`, `theorem_5_1_law3`, `theorem_6_1_law4`, `theorem_7_1_law5`).
+- `NeoclassicalLaws.lean`, `RegistryChallenge.lean`, `RegistrySolution.lean`, `comparator.json`, `PrintAxioms.lean`, `CLAIM_MAP.tsv` — Root aggregator, Comparator files, axiom check, and claim map.
+
+## Typed mathematical inputs, assumed steps, and scope boundaries
+
+Rather than declaring custom Lean axioms, external PDE/dynamical-systems inputs and several intermediate paper steps are passed as explicit typed hypotheses in `NeoclassicalLaws/Defs.lean` or in the theorem signatures:
+
+1. `DiophantineMDESolvable S` — Assumed smooth periodic solvability of `(ι ∂_θ + ∂_ζ) u = f` for zero-mean smooth `f` on `S` (`IsDiophantine` is defined separately in `Defs.lean` and is not a hypothesis of the compared theorems).
+2. `IrrationalFlowErgodic S` — Assumes smooth invariant constancy along `ι ∂_θ + ∂_ζ`, weighted weak continuity (`⟪u, toL2 S (S.parDeriv φ)⟫ = 0` for every smooth `2π`-periodic test function `φ` implies `u = c • toL2 S S.B`), and the single-helicity characteristic-slope deduction (for any nonzero constant direction `(a, b) ≠ (0, 0)` and non-constant `B`, `a ∂_θ B + b ∂_ζ B = 0` implies `IsSingleHelicity M N` with `a M - b N = 0`).
+3. `TorusSardCoarea S` — For each null set `E`, assumes a set `R ⊂ (S.Bmin, S.Bmax)` of regular values (which may depend on `E`) such that `B⁻¹(R)` is dense in `{B < B_max, ∇B ≠ 0}`, `Γ_c \ E` is dense in `Γ_c` for `c ∈ R`, and any nonzero constant vector `(a, b)` tangent to `Γ_c` along an entire selected regular level `Γ_c` satisfies `a M + b N = 0` for some nonzero `(M, N) ∈ ℤ²`.
+4. `MultiSpeciesZeroEr`, `FiniteErMonoSystem`, `FiniteErMultiSpecies` — Abstract operator records with a real pre-Hilbert operator domain `H` (not required to be complete) and a completed dissipation Hilbert space `H_diss`. In all three records, the streaming operators map `H` into `H` (`V, V_pos, V_neg : H →ₗ[ℝ] H`) and the skew-pairing identities hold for all pairs in `H` (stronger than the manuscript's specified cross-testing assumptions). Beyond weak operator equations, these records assume:
+   - in `MultiSpeciesZeroEr`: common-temperature quasineutral `PlasmaParams` (with positive masses, densities, and temperature, and nonzero charges), even radial drives and odd electric drive, an even subspace `kerK_plus` of `H` annihilated by `embedK`, a closed odd subspace `S_PS` (`S_PS_closed`, `S_PS_odd`), both Pfirsch–Schlüter annihilation identities (`S_PS_ann_spitzer`, `S_PS_ann_of_continuity`), and the Spitzer streaming criterion (`spitzer_streaming_zero_iff`); `theorem_4_1_law2` also assumes radial-drive range membership `∀ α, ∃ χ, s_rad α = V χ` rather than deriving it from quasisymmetry;
+   - in `FiniteErMonoSystem`: an isometric parity involution `J` fixing `σ_1` and negating `σ_3`, parity-adjoint and dissipation identities (`JV_neg_J_adj`, `V_pos_skew`, `J_diss_iso`), and `σ_3` normalization/pairing (`σ₃_norm_sq`, `L_σ₃_pairing`); `theorem_7_1_law5` additionally assumes an isometric involution `S_inv` preserving both the original and dissipation inner products with its intertwining/sign relations (not derived from `IsStellaratorSymm`), and a dissipation representative `v₃` with the stated pairing and exact squared norm for the conductivity floor;
+   - in `FiniteErMultiSpecies`: common-temperature quasineutral `PlasmaParams` (with positive masses, densities, and temperature, and nonzero charges), an isometric parity involution `J`, even radial drives and odd electric drive, parity-adjoint and dissipation identities (`V_pos_skew`, `JV_neg_J_adj`, `J_diss_iso`), species-test vectors (`u_test`, `u_test_sE`, `u_test_kerK`), and the finite-`E_r` Spitzer streaming criterion (`spitzer_streaming_zero_iff`: some collision-kernel correction makes the Spitzer vector stationary under `V_pos` iff `B` is constant).
+
+Manuscript results outside Lean (not stated or proved in the seven compared declarations):
+- Lemma 2.1(a) (Stone-theorem Koopman-group generation) and Lemma 2.1(d) (Friedrichs-mollification embedding `K_+/ℝ ↪ ker(T)`), as well as graph-map injectivity and identification of `ell1Val` with `⟨⟨σ_1, u⟩⟩`.
+- Theorem 3.1(i)–(ii): both Nemov equalities — Eq. (3.3) (torus-integrated equality) and Eq. (3.4) (long-field-line / `ε_eff` limit) — and Theorem 3.1(ii)'s comparison of `D_{11}^{(1/ν)}_V` with the `K_+` floor.
+- Corollary 3.2: the `ε_eff` ripple form of the all-collisionality floor and derivation of the physical `(m, q, v)` rescalings (including `ν ↦ ν_D/v`, `E_r ↦ E_r/v`).
+- Theorem 4.1: continuum Rosenbluth–Landau operator domain construction, the `sup` representation of `L_rad^{(1/ν)}`, its `ν⁻¹` scaling, and derivation of `s_α = V χ_α` from quasisymmetry.
+- Theorem 5.1(i)–(ii): the transport-to-contour bound `D_{11}^{(1/ν)} ≤ (1/ν) law3ContourInf` (Eq. (5.2)), the `ε_eff^(3/2)` bound (Eq. (5.3)), the "strictly tighter iff" criterion, the `ν D_{11}^{(1/ν)}` asymptotic (first half of Eq. (5.5)), discontinuous gauges in the well identity, and non-`C¹` Lipschitz Hardy test functions.
+- Theorem 6.1(i)–(ii): full passing-orbit completion proving `lim_{ν→0⁺} σ̂(ν) = f_c` (so both `f_c ≤ σ̂` and the trapped-fraction sum rule are conditional on that limit), the `O(ν⁻⁴)` remainder term of Theorem 6.1(ii), and discontinuous `g` in the passing-orbit identity.
+- Theorem 7.1 & Remark 7.2: geometric derivation of `S_inv` from `B(-θ,-ζ) = B(θ,ζ)`, monoenergetic endpoint equivalence `D_{33} < D_{33}^{Sp} ↔ ¬ IsConstB`, derivation of the `P_0`-projected equation, and loss of the Pfirsch–Schlüter floor.
+- Section 8 numerical benchmarks, tables, and figures.
+
+## How to verify
+
+From this directory (`lean/`):
+
+```bash
+lake build NeoclassicalLaws RegistrySolution
+lake env lean PrintAxioms.lean
+lake --no-cache comparator --config=comparator.json
+```
+
+For independent kernel checking on Linux with Lean 4.37.1, run `lake --no-cache comparator --paranoid --config=comparator.json` or standalone `nanoda`.
+
+Copyright (C) Dave Goel 2026–now. All rights reserved. See [LICENSE](../LICENSE).
